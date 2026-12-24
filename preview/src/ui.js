@@ -177,7 +177,7 @@ cv.addEventListener('pointerdown',e=>{closePop();const[x,y]=pos(e),k=hit(x,y);if
   else if(k==='undo')doUndo();else if(k==='redo')doRedo();else if(k==='reset'){mark();P={...DEF,mode:P.mode};presetName='DEFAULT';push();}
   else if(k==='clip'){M.clip=0;M.osClip=0;}
   else if(k==='preset')openPop(133,153,266,[...PRESETS.map(([n,p])=>[n,()=>{mark();P={...DEF,...p};presetName=n;push();},presetName===n]),...userPresets()]);
-  else if(k==='menu')openPop(560,153,220,[['Guardar preset (.json)',savePreset],['Cargar preset (.json)',()=>document.getElementById('pf').click()],['Copiar ajustes',()=>navigator.clipboard&&navigator.clipboard.writeText(JSON.stringify(P)).catch(()=>{})]]);
+  else if(k==='menu')openPop(560,153,220,[['Guardar como mi preset',savePreset],['Borrar mis presets',()=>{user.length=0;store();}],['Copiar ajustes',()=>navigator.clipboard&&navigator.clipboard.writeText(JSON.stringify(P)).catch(()=>{})]]);
   else if(k==='gear')openPop(560,153,220,[['Curva delante del sándwich',()=>curveFront=!curveFront,curveFront],['Animar el sándwich',()=>animOn=!animOn,animOn]]);
 });
 cv.addEventListener('pointermove',e=>{const[x,y]=pos(e);if(drag&&drag.k!=='osb'){const f=e.shiftKey?.2:1,[a,b]=rng(drag.k);
@@ -191,9 +191,10 @@ function openPop(x,y,w,items){closePop();const d=document.createElement('div');d
   for(const[n,f,on]of items){const b=document.createElement('button');b.textContent=(on?'✓ ':'')+n;b.onclick=()=>{closePop();f();};d.append(b);}cv.parentNode.append(d);pop=d;}
 function closePop(){if(pop){pop.remove();pop=null;}}
 document.addEventListener('pointerdown',e=>{if(pop&&!pop.contains(e.target)&&e.target!==cv)closePop();});
-const user=[];function userPresets(){return user.map(([n,p])=>[n,()=>{mark();P={...DEF,...p};presetName=n;push();},presetName===n]);}
-function savePreset(){const a=document.createElement('a');a.href='data:application/json,'+encodeURIComponent(JSON.stringify({plugin:'CLUB-INFLATOR',params:P},null,1));a.download='club-inflator-preset.json';a.click();}
-document.getElementById('pf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text()),p={...DEF};for(const k in DEF)if(typeof j.params[k]==='number')p[k]=j.params[k];mark();P=p;presetName=f.name.replace(/\.json$/,'').toUpperCase().slice(0,26);user.push([presetName,p]);push();}catch(_){status('Ese archivo no es un preset válido.');}e.target.value='';};
+let user=[];try{user=(JSON.parse(localStorage.getItem('club-inflator')||'[]')).filter(u=>Array.isArray(u)&&u[1]);}catch(_){}
+const store=()=>{try{localStorage.setItem('club-inflator',JSON.stringify(user));}catch(_){}};
+function userPresets(){return user.map(([n,p])=>[n,()=>{mark();P={...DEF,...p};presetName=n;push();},presetName===n]);}
+function savePreset(){presetName='MI PRESET '+(user.length+1);user.push([presetName,{...P}]);store();}
 
 /* ---------- audio ---------- */
 let SR=44100,ctx=null,node=null,src=null,loop=null,mode='sim',simPos=0,file=null;const sim=new ClubDSP(44100);sim.set(P);

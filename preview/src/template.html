@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CLUB-INFLATOR</title>
+<meta name="claude:search" content="Vista previa interactiva del plugin de audio CLUB-INFLATOR: un rack de estudio rosa metálico (modo A) o gris grafito (modo B) con perillas, fader Level of Inflammation, medidores, curva de transferencia y un sándwich club que se abre y se aplasta. Permite oír un loop o un archivo propio procesado en el navegador.">
 <style>
 @font-face{font-family:ClubPanel;font-weight:500;src:url(data:font/ttf;base64,{{ClubPanel-Medium.ttf}})}
 @font-face{font-family:ClubPanel;font-weight:600;src:url(data:font/ttf;base64,{{ClubPanel-SemiBold.ttf}})}
@@ -26,7 +27,7 @@ canvas{display:block;width:100%;aspect-ratio:864/1152;touch-action:none;outline:
 <div class="stage"><canvas id="rack" width="864" height="1152" tabindex="0" role="application" aria-label="Rack CLUB-INFLATOR. Flechas: Level of Inflammation. Ctrl+Z: deshacer."></canvas></div>
 <div class="bar"><button id="play">▶ Escuchar loop</button><button id="file">Probar con mi audio</button></div>
 <p id="status">Medidores en simulación silenciosa.</p>
-<input type="file" id="af" accept="audio/*"><input type="file" id="pf" accept=".json,application/json">
+<input type="file" id="af" accept="audio/*">
 <div id="art">
 <img data-k="a" alt="" src="data:image/jpeg;base64,{{bg_a.jpg}}"><img data-k="b" alt="" src="data:image/jpeg;base64,{{bg_b.jpg}}">
 <img data-k="bread" alt="" src="data:image/png;base64,{{bread.png}}"><img data-k="filling" alt="" src="data:image/png;base64,{{filling.png}}">

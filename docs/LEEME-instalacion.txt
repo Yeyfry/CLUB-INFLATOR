@@ -1,0 +1,21 @@
+CLUB-INFLATOR (VST3) - INSTALACION
+
+WINDOWS (10/11, 64 bits)
+  1. Cierra el DAW.
+  2. Copia la carpeta  CLUB-INFLATOR.vst3  completa a:
+       C:\Program Files\Common Files\VST3
+  3. Abre el DAW y vuelve a escanear los plugins.
+
+macOS (10.15 o superior, Intel y Apple Silicon)
+  1. Cierra el DAW.
+  2. Descomprime CLUB-INFLATOR.vst3.zip y copia CLUB-INFLATOR.vst3 a:
+       /Library/Audio/Plug-Ins/VST3
+     (en Finder: Ir > Ir a la carpeta...)
+  3. El plugin no lleva firma de pago de Apple, asi que macOS lo pone en cuarentena.
+     Abre Terminal y pega una sola vez:
+       sudo xattr -dr com.apple.quarantine /Library/Audio/Plug-Ins/VST3/CLUB-INFLATOR.vst3
+  4. Abre el DAW y vuelve a escanear los plugins.
+
+En FL Studio: Options > Manage plugins > Find installed plugins.
+En Ableton Live: Ajustes > Plug-Ins > activa VST3 > Volver a escanear.
+Pro Tools no carga VST3: necesita formato AAX.

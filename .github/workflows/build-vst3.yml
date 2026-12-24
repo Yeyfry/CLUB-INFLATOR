@@ -76,6 +76,45 @@ jobs:
           fi
           "$BIN" --strictness-level 8 --timeout-ms 300000 --validate-in-process --validate "$PWD/$VST3"
 
+      - name: Crear instalador .exe (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          $ver = [regex]::Match((Get-Content CMakeLists.txt -Raw), 'project\(ClubInflator VERSION ([\d.]+)').Groups[1].Value
+          & $iscc "/DAppVersion=$ver" "/DVst3Dir=$PWD\$($env:VST3 -replace '/','\')" installer\ClubInflator.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup falló" }
+
+      - name: Probar instalador (instala, valida y desinstala)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup  = "$PWD\dist-installer\CLUB-INFLATOR-Instalador-Windows.exe"
+          $target = "$env:CommonProgramFiles\VST3\CLUB-INFLATOR.vst3"
+          foreach ($pass in 1, 2) {   # la segunda pasada comprueba que se puede actualizar encima
+            $p = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=setup.log' -Wait -PassThru
+            if ($p.ExitCode -ne 0) { Get-Content setup.log; throw "El instalador devolvió $($p.ExitCode)" }
+          }
+          $bin = "$target\Contents\x86_64-win\CLUB-INFLATOR.vst3"
+          if (-not (Test-Path $bin)) { throw "No se instaló en $bin" }
+          if ((Get-FileHash $bin).Hash -ne (Get-FileHash "$env:VST3\Contents\x86_64-win\CLUB-INFLATOR.vst3").Hash) { throw "El archivo instalado no coincide" }
+          $p = Start-Process .\pluginval.exe "--strictness-level 5 --validate-in-process --validate `"$target`"" -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 0) { throw "pluginval rechazó el plugin instalado" }
+          $un = Get-ChildItem "$env:ProgramFiles\CLUB-INFLATOR\unins*.exe" | Select-Object -First 1
+          Start-Process $un.FullName '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait
+          Start-Sleep 5
+          if (Test-Path $target) { throw "La desinstalación dejó archivos" }
+          Write-Host "Instalar, actualizar, cargar y desinstalar: correcto"
+
+      - name: Subir instalador .exe
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist-installer/CLUB-INFLATOR-Instalador-Windows.exe
+          archive: false            # se descarga el .exe directo, sin .zip
+          if-no-files-found: error
+
       - name: Preparar descarga
         run: |
           mkdir -p dist
@@ -93,7 +132,7 @@ jobs:
           path: dist
           if-no-files-found: error
 
-  # Al subir una etiqueta (v1.0.0) crea además una Release con los dos .zip
+  # Al subir una etiqueta (v1.0.0) crea además una Release con el instalador y los .zip
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
@@ -101,11 +140,12 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: in
       - run: |
-          for d in in/*/; do n=$(basename "$d"); (cd "$d" && zip -qry "../../$n.zip" .); done
-          gh release create "$GITHUB_REF_NAME" ./*.zip --repo "$GITHUB_REPOSITORY" --title "CLUB-INFLATOR $GITHUB_REF_NAME" --generate-notes
+          find in -name '*.exe' -exec mv {} . \;
+          for d in in/*-VST3/; do n=$(basename "$d"); (cd "$d" && zip -qry "../../$n.zip" .); done
+          gh release create "$GITHUB_REF_NAME" ./*.exe ./*.zip --repo "$GITHUB_REPOSITORY" --title "CLUB-INFLATOR $GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

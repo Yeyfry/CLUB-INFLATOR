@@ -7,11 +7,14 @@ Plugin **VST3** (Windows y macOS) que infla la mezcla: más cuerpo, densidad y p
 ## Descargar el plugin compilado
 
 1. Entra en la pestaña **Actions** de este repositorio.
-2. Abre la ejecución más reciente de **Build VST3** con la marca verde.
-3. Abajo, en **Artifacts**, descarga `CLUB-INFLATOR-Windows-VST3` o `CLUB-INFLATOR-macOS-VST3`.
-4. Sigue el `LEEME-instalacion.txt` que viene dentro.
+2. Abre la ejecución más reciente de **Build VST3** con la marca verde en Windows o macOS.
+3. Abajo, en **Artifacts**:
+   - **Windows:** descarga `CLUB-INFLATOR-Instalador-Windows.exe` y ejecútalo. Copia el VST3 a su carpeta y añade un desinstalador.
+   - **macOS:** descarga `CLUB-INFLATOR-macOS-VST3` y sigue el `LEEME-instalacion.txt` que viene dentro.
 
-Los artefactos caducan a los 90 días. Para recompilar: **Actions › Build VST3 › Run workflow**. Para una descarga permanente, crea una etiqueta `v1.0.0`: el workflow publica una *Release* con los dos `.zip`.
+El instalador no lleva firma digital de pago, así que Windows SmartScreen puede avisar: **Más información › Ejecutar de todas formas**.
+
+Los artefactos caducan a los 90 días. Para recompilar: **Actions › Build VST3 › Run workflow**. Para una descarga permanente, crea una etiqueta `v1.0.0`: el workflow publica una *Release* con el instalador y los `.zip`.
 
 ## Vista previa web
 
@@ -54,6 +57,7 @@ Source/PluginEditor.*          ventana del plugin
 Source/gui/                    perillas, fader, medidores, pantalla y sándwich
 Resources/                     arte y tipografía
 Tests/Tests.cpp                pruebas de audio y de estado
+installer/                     instalador de Windows (Inno Setup)
 preview/                       vista previa web (src/ + index.html generado)
 tools/pack_preview.py          regenera preview/index.html
 .github/workflows/             compilación y GitHub Pages

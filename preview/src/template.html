@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CLUB-INFLATOR</title>
+<style>
+@font-face{font-family:ClubPanel;font-weight:500;src:url(data:font/ttf;base64,{{ClubPanel-Medium.ttf}})}
+@font-face{font-family:ClubPanel;font-weight:600;src:url(data:font/ttf;base64,{{ClubPanel-SemiBold.ttf}})}
+*{box-sizing:border-box}
+body{margin:0;background:#121114;color:#e9e6e8;font:500 16px/1.45 ClubPanel,"Arial Narrow",sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 12px 28px;min-height:100vh}
+.stage{position:relative;width:min(100%,calc((100vh - 118px)*.75),864px);min-width:min(100%,340px);box-shadow:0 18px 60px #000a}
+canvas{display:block;width:100%;aspect-ratio:864/1152;touch-action:none;outline:none;user-select:none;-webkit-user-select:none}
+.pop{position:absolute;z-index:3;background:#1b1c1e;border:1px solid #ffffff2b;border-radius:5px;padding:4px;box-shadow:0 10px 30px #000b;display:flex;flex-direction:column}
+.pop button{all:unset;cursor:pointer;padding:8px 12px;border-radius:3px;font-size:15px;white-space:nowrap}
+.pop button:hover,.pop button:focus-visible{background:#b03b6c}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.bar button{font:inherit;font-weight:600;color:#fff;background:#2a2a2e;border:1px solid #ffffff26;border-radius:6px;padding:10px 16px;cursor:pointer}
+.bar #play{background:#c2256f;border-color:#e85a9b}
+.bar button:hover{filter:brightness(1.18)}.bar button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#status{margin:0;font-size:15px;color:#b9b4b8;text-align:center}
+#art,input[type=file]{display:none}
+</style>
+</head>
+<body>
+<div class="stage"><canvas id="rack" width="864" height="1152" tabindex="0" role="application" aria-label="Rack CLUB-INFLATOR. Flechas: Level of Inflammation. Ctrl+Z: deshacer."></canvas></div>
+<div class="bar"><button id="play">▶ Escuchar loop</button><button id="file">Probar con mi audio</button></div>
+<p id="status">Medidores en simulación silenciosa.</p>
+<input type="file" id="af" accept="audio/*"><input type="file" id="pf" accept=".json,application/json">
+<div id="art">
+<img data-k="a" alt="" src="data:image/jpeg;base64,{{bg_a.jpg}}"><img data-k="b" alt="" src="data:image/jpeg;base64,{{bg_b.jpg}}">
+<img data-k="bread" alt="" src="data:image/png;base64,{{bread.png}}"><img data-k="filling" alt="" src="data:image/png;base64,{{filling.png}}">
+<img data-k="fader" alt="" src="data:image/png;base64,{{fader.png}}"><img data-k="lever" alt="" src="data:image/png;base64,{{lever.png}}">
+</div>
+<script id="dsp">{{dsp.js}}</script>
+<script>{{ui.js}}</script>
+</body>
+</html>

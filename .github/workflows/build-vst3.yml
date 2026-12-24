@@ -29,7 +29,7 @@ jobs:
             configure: -G "Visual Studio 17 2022" -A x64
             pluginval: pluginval_Windows.zip
           - name: macOS
-            os: macos-15
+            os: macos-15-intel      # genera igual el binario universal (arm64 + x86_64)
             configure: -G Xcode "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
             pluginval: pluginval_macOS.zip
     defaults:
